@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma de Estudos - ENEM</title>
+    <style>
+        /* =========================================================
+           CSS Estático: Cria a ilusão visual da plataforma
+           ========================================================= */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        body { display: flex; height: 100vh; background-color: #f4f7f6; color: #333; }
+        
+        /* Menu Lateral (Falso) */
+        .sidebar { width: 250px; background-color: #2c3e50; color: white; display: flex; flex-direction: column; }
+        .sidebar h2 { text-align: center; padding: 20px 0; border-bottom: 1px solid #1a252f; margin-bottom: 20px; font-size: 22px; }
+        .menu-item { padding: 15px 20px; cursor: pointer; transition: 0.3s; color: #bdc3c7; }
+        .menu-item:hover, .menu-item.ativo { background-color: #34495e; color: white; border-left: 4px solid #3498db; }
+        
+        /* Área Principal */
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+        
+        /* Barra Superior (Onde a mágica real acontece) */
+        .topbar { background-color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .topbar .user-info { font-weight: bold; color: #2980b9; display: flex; align-items: center; gap: 10px; }
+        .btn-sair { background-color: #e74c3c; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-sair:hover { background-color: #c0392b; }
+
+        /* Grade de Cursos (Conteúdo Estático Falso) */
+        .dashboard { padding: 30px; }
+        .dashboard h3 { margin-bottom: 20px; color: #2c3e50; }
+        .grid-cursos { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+        .card-curso { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-top: 4px solid #3498db; }
+        .card-curso h4 { margin-bottom: 10px; color: #34495e; }
+        .card-curso p { font-size: 14px; color: #7f8c8d; margin-bottom: 15px; }
+        .barra-progresso { width: 100%; background-color: #eee; border-radius: 10px; height: 10px; overflow: hidden; }
+        .progresso-fill { height: 100%; background-color: #2ecc71; }
+    </style>
+</head>
+<body>
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar">
+        <h2>📚 Aprova ENEM</h2>
+        <div class="menu-item ativo">🏠 Meu Painel</div>
+        <div class="menu-item">📺 Videoaulas</div>
+        <div class="menu-item">📝 Simulados</div>
+        <div class="menu-item">📈 Meu Desempenho</div>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="main-content">
+        
+        <!-- BARRA SUPERIOR (REAL) -->
+        <header class="topbar">
+            <!-- Esse texto será trocado pelo JavaScript após validar o Token -->
+            <div class="user-info" id="status_usuario">
+                ⏳ Autenticando usuário...
+            </div>
+            
+            <button class="btn-sair" onclick="sair()">🚪 Sair da Plataforma</button>
+        </header>
+
+        <!-- DASHBOARD ESTÁTICO (FALSO) -->
+        <main class="dashboard">
+            <h3>Continue de onde parou</h3>
+            
+            <div class="grid-cursos">
+                <!-- Curso 1 -->
+                <div class="card-curso">
+                    <h4>Matemática e Suas Tecnologias</h4>
+                    <p>Módulo 4: Probabilidade e Estatística</p>
+                    <div class="barra-progresso"><div class="progresso-fill" style="width: 75%;"></div></div>
+                    <p style="margin-top: 5px; font-size: 12px; text-align: right;">75% Concluído</p>
+                </div>
+
+                <!-- Curso 2 -->
+                <div class="card-curso" style="border-top-color: #e67e22;">
+                    <h4>Ciências da Natureza</h4>
+                    <p>Módulo 2: Estequiometria Básica</p>
+                    <div class="barra-progresso"><div class="progresso-fill" style="width: 40%; background-color: #e67e22;"></div></div>
+                    <p style="margin-top: 5px; font-size: 12px; text-align: right;">40% Concluído</p>
+                </div>
+
+                <!-- Curso 3 -->
+                <div class="card-curso" style="border-top-color: #9b59b6;">
+                    <h4>Redação</h4>
+                    <p>Módulo 1: Estrutura Dissertativa</p>
+                    <div class="barra-progresso"><div class="progresso-fill" style="width: 15%; background-color: #9b59b6;"></div></div>
+                    <p style="margin-top: 5px; font-size: 12px; text-align: right;">15% Concluído</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- =========================================================
+         JAVASCRIPT REAL: Lógica de Autenticação e Logout
+         ========================================================= -->
+    <script>
+        const API_URL = "http://127.0.0.1:5000";
+
+        // Assim que a tela desenha, o navegador roda essa função para verificar quem é o aluno
+        window.onload = async function() {
+            const token = localStorage.getItem('meu_token');
+
+            // Barreira 1: Se o cara tentou acessar inicio.html direto pela URL sem ter logado
+            if (!token) {
+                alert("Acesso restrito! Redirecionando para a tela de login.");
+                window.location.href = "index.html";
+                return;
+            }
+
+            try {
+                // Barreira 2: O cara tem um token, mas será que é válido? Vamos perguntar pro Python!
+                const res = await fetch(API_URL + '/area-estudos', {
+                    method: 'GET',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                
+                const dados = await res.json();
+
+                if (res.ok) {
+                    // SUCESSO! Pegamos o email que veio do Python (dados.aluno_logado) e injetamos na tela
+                    document.getElementById('status_usuario').innerHTML = `
+                        👤 Bem-vindo(a), ${dados.cad_email}! 
+                        <span style="font-size: 12px; color: #2ecc71; margin-left: 10px;">(Online)</span>
+                    `;
+                } else {
+                    // O Token expirou (passou de 1 hora) ou alguém forjou um token falso
+                    alert("Sua sessão expirou por segurança. Faça login novamente.");
+                    sair(); 
+                }
+            } catch (erro) {
+                document.getElementById('status_usuario').innerText = "❌ Erro ao conectar com o servidor.";
+            }
+        };
+
+        // Função ativada pelo botão "Sair da Plataforma"
+        function sair() {
+            // Remove a permissão de acesso da memória do navegador
+            localStorage.removeItem('meu_token'); 
+            // Joga o usuário para fora da plataforma
+            window.location.href = "index.html";  
+        }
+    </script>
+</body>
+</html>

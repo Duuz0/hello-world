@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema ENEM</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .caixa { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; width: 300px; }
+        input, button { margin-top: 10px; width: 100%; padding: 5px; }
+        #log { color: blue; font-weight: bold; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <!-- CAIXA 1: CADASTRO -->
+    <div class="caixa">
+        <h3>1. Criar Usuário</h3>
+        <input type="email" id="cad_email" placeholder="E-mail">
+        <input type="password" id="cad_senha" placeholder="Senha">
+        <button onclick="cadastrar()">Cadastrar</button>
+    </div>
+
+    <!-- CAIXA 2: LOGIN -->
+    <div class="caixa">
+        <h3>2. Fazer Login</h3>
+        <input type="email" id="log_email" placeholder="E-mail">
+        <input type="password" id="log_senha" placeholder="Senha">
+        <button onclick="login()">Entrar e Pegar Token</button>
+    </div>
+
+    <!-- CAIXA 3: ACESSO PROTEGIDO -->
+    <div class="caixa">
+        <h3>3. Área Restrita</h3>
+        <button onclick="acessarDados()">Acessar com Token</button>
+    </div>
+
+    <div id="log">Avisos aparecerão aqui...</div>
+
+    <script>
+        const API_URL = "http://127.0.0.1:5000";
+
+        function mostrarAviso(texto) {
+            document.getElementById('log').innerText = texto;
+        }
+
+        async function cadastrar() {
+            const email = document.getElementById('cad_email').value;
+            const senha = document.getElementById('cad_senha').value;
+
+            const res = await fetch(API_URL + '/cadastrar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: email, senha: senha })
+            });
+            const dados = await res.json();
+            mostrarAviso(dados.mensagem || dados.erro);
+        }
+
+        async function login() {
+            const email = document.getElementById('log_email').value;
+            const senha = document.getElementById('log_senha').value;
+
+            const res = await fetch(API_URL + '/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: email, senha: senha })
+            });
+            const dados = await res.json();
+
+            if (res.ok) {
+                // Guarda o token na memória do navegador
+                localStorage.setItem('meu_token', dados.token);
+                mostrarAviso("Login OK! Token salvo no navegador.");
+                //window.location.href = "inicio.html"; // Redireciona o aluno para a nova tela
+            } else {
+                mostrarAviso(dados.erro);
+            }
+        }
+
+        async function acessarDados() {
+            // 1. Pega o token que está salvo
+            const token = localStorage.getItem('meu_token');
+
+            // Se não tem token, já barra na hora
+            if (!token) {
+                mostrarAviso("❌ Você precisa fazer o login no Passo 2 primeiro.");
+                return;
+            }
+
+            try {
+                // 2. Pergunta ao Python se esse token é válido
+                const res = await fetch(API_URL + '/area-estudos', {
+                    method: 'GET',
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+
+                // 3. Se o Python disser "OK" (Status 200), pula para a página início
+                if (res.ok) {
+                    window.location.href = "inicio.html"; 
+                } else {
+                    // Se o Python recusar, avisa na tela e não muda de página
+                    mostrarAviso("❌ Acesso negado. Token inválido ou expirado.");
+                }
+            } catch (erro) {
+                mostrarAviso("❌ Erro ao conectar com o Python. O servidor está rodando?");
+            }
+        }
+    </script>
+</body>
+</html>

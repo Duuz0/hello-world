@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    // Substitua pela URL do seu servidor Flask se mudar a porta
+const urlApi = 'http://localhost:5000/api/usuarios';
+
+fetch(urlApi)
+  .then(resposta => {
+    if (!resposta.ok) {
+      throw new Error('Erro na requisição com o servidor');
+    }
+    return resposta.json();
+  })
+  .then(dados => {
+    // Aqui os dados do MySQL já estão disponíveis
+    console.log('Dados recebidos do MySQL:', dados);
+    // Exemplo: iterar e exibir na tela
+    dados.forEach(usuario => {
+      console.log(`Nome: ${usuario.nome} - Email: ${usuario.email}`);
+    });
+  })
+  .catch(erro => console.error('Erro ao conectar na API:', erro));
+
+
+
+
+
+
+
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta de Clima</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 350px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #1e293b;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 10px 15px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        .resultado {
+            display: none;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 15px;
+        }
+
+        .item {
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        .item strong {
+            color: #0f172a;
+        }
+
+        .erro {
+            color: #dc2626;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Previsão do Tempo</h2>
+        
+        <div class="input-group">
+            <input type="text" id="cidade" placeholder="Digite a cidade..." />
+            <button onclick="consultarClima()">Buscar</button>
+        </div>
+
+        <div id="mensagem-erro" class="erro"></div>
+
+        <div id="resultado" class="resultado">
+            <div class="item"><strong>Local:</strong> <span id="local"></span></div>
+            <div class="item"><strong>Temperatura:</strong> <span id="temp"></span></div>
+            <div class="item"><strong>Sensação Térmica:</strong> <span id="sensacao"></span></div>
+            <div class="item"><strong>Condição:</strong> <span id="condicao"></span></div>
+            <div class="item"><strong>Umidade:</strong> <span id="umidade"></span></div>
+            <div class="item"><strong>Nascer do Sol:</strong> <span id="nascer"></span></div>
+            <div class="item"><strong>Pôr do Sol:</strong> <span id="por"></span></div>
+            <div class="item"><strong>Velocidade Vento:</strong> <span id="vento-vel"></span></div>
+            <div class="item"><strong>Direção Vento:</strong> <span id="vento-dir"></span></div>
+        </div>
+    </div>
+
+    <script>
+        async function consultarClima() {
+            const cidade = document.getElementById('cidade').value;
+            const erroDiv = document.getElementById('mensagem-erro');
+            const resultadoDiv = document.getElementById('resultado');
+
+            // Limpa mensagens anteriores
+            erroDiv.style.display = 'none';
+            resultadoDiv.style.display = 'none';
+
+            if (!cidade.trim()) {
+                erroDiv.innerText = "Por favor, digite o nome de uma cidade.";
+                erroDiv.style.display = 'block';
+                return;
+            }
+
+            try {
+                // Faz a requisição para o backend Python Flask
+                const response = await fetch(`http://127.0.0.1:5000/api/clima?cidade=${encodeURIComponent(cidade)}`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Preenche os campos do HTML
+                    document.getElementById('local').innerText = data.local;
+                    document.getElementById('temp').innerText = data.temperatura;
+                    document.getElementById('sensacao').innerText = data.sensacao;
+                    document.getElementById('condicao').innerText = data.condicao;
+                    document.getElementById('umidade').innerText = data.umidade;
+                    document.getElementById('nascer').innerText = data.nascer_sol;
+                    document.getElementById('por').innerText = data.por_sol;
+                    document.getElementById('vento-vel').innerText = data.vento_velocidade;
+                    document.getElementById('vento-dir').innerText = data.vento_direcao;
+
+                    resultadoDiv.style.display = 'block';
+                } else {
+                    erroDiv.innerText = data.erro || "Erro ao consultar o clima.";
+                    erroDiv.style.display = 'block';
+                }
+            } catch (err) {
+                erroDiv.innerText = "Não foi possível conectar ao servidor Python.";
+                erroDiv.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

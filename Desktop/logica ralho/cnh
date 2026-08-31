@@ -1,0 +1,20 @@
+#dados
+while True:
+    idd = int(input ("insira sua idade:"))
+    try:
+         idade1 = float(idd)
+         break
+    except ValueError:
+         print ("Digite um número na idade")
+if idd < 18:
+    print ("idade necessaria nao correspondida")
+elif idd >= 18:
+    print ("Parabéns, proximo passo")
+
+#exame médico
+while True:
+    exame = input("Você fez os exames?(sim/não)")
+if exame == ("sim"):
+        print ("Parabens, proximo passo")
+elif exame == ("nao"):
+        print ("Parabéns, você tem direito")
